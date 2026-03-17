@@ -71,5 +71,20 @@
         <a class="nav-link <?= route_is('profile') ? 'active' : '' ?>" href="<?= e(url('profile')) ?>">
             <i class="bi bi-person-circle me-2"></i>My Profile
         </a>
+        <?php if (!empty($appConfig['developer']['github']) || !empty($appConfig['developer']['linkedin'])): ?>
+            <div class="mt-4 pt-3 border-top border-light border-opacity-10">
+                <div class="small text-uppercase text-white-50 fw-semibold mb-2">Developer</div>
+                <?php if (!empty($appConfig['developer']['github'])): ?>
+                    <a class="nav-link" href="<?= e($appConfig['developer']['github']) ?>" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-github me-2"></i>GitHub
+                    </a>
+                <?php endif; ?>
+                <?php if (!empty($appConfig['developer']['linkedin'])): ?>
+                    <a class="nav-link" href="<?= e($appConfig['developer']['linkedin']) ?>" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-linkedin me-2"></i>LinkedIn
+                    </a>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </div>

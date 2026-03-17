@@ -5,6 +5,11 @@ declare(strict_types=1);
 return [
     'app_name' => 'Student Management System',
     'timezone' => 'Asia/Calcutta',
+    'developer' => [
+        'name' => 'Archee Arjun',
+        'github' => 'https://github.com/archeearjun',
+        'linkedin' => 'https://www.linkedin.com/in/archeearjun',
+    ],
     'db' => [
         'host' => getenv('SMS_DB_HOST') ?: '127.0.0.1',
         'port' => getenv('SMS_DB_PORT') ?: '3306',

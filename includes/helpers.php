@@ -47,6 +47,8 @@ function asset_url(string $path): string
 
 function render(string $view, array $data = [], string $layout = 'app'): void
 {
+    global $app;
+
     $viewFile = app_path('views/' . $view . '.php');
     $layoutFile = app_path('views/layouts/' . $layout . '.php');
 
@@ -60,6 +62,7 @@ function render(string $view, array $data = [], string $layout = 'app'): void
     $currentUser = function_exists('auth_user') ? auth_user() : null;
     $flashes = get_flashes();
     $pageTitle = $data['pageTitle'] ?? 'Student Management System';
+    $appConfig = $app;
 
     require $layoutFile;
     exit;

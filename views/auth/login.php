@@ -15,6 +15,23 @@
                         <li class="mb-2"><i class="bi bi-check2-circle me-2"></i>Validation-driven CRUD workflows</li>
                         <li><i class="bi bi-check2-circle me-2"></i>CSRF-safe forms and session authentication</li>
                     </ul>
+                    <?php if (!empty($appConfig['developer']['github']) || !empty($appConfig['developer']['linkedin'])): ?>
+                        <div class="mt-4 pt-4 border-top border-light border-opacity-25">
+                            <div class="small text-uppercase fw-semibold text-white-50 mb-3">Developer</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <?php if (!empty($appConfig['developer']['github'])): ?>
+                                    <a href="<?= e($appConfig['developer']['github']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm">
+                                        <i class="bi bi-github me-2"></i>GitHub
+                                    </a>
+                                <?php endif; ?>
+                                <?php if (!empty($appConfig['developer']['linkedin'])): ?>
+                                    <a href="<?= e($appConfig['developer']['linkedin']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm">
+                                        <i class="bi bi-linkedin me-2"></i>LinkedIn
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <div class="col-lg-7 p-5">
                     <div class="mb-4">
