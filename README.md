@@ -2,6 +2,9 @@
 
 A complete PHP 8 + MySQL 8 student management system built with secure authentication, Role-Based Access Control (RBAC), validated CRUD workflows, academic record handling, and admin-friendly reporting.
 
+- Live Demo: https://web-production-81406.up.railway.app
+- GitHub: https://github.com/archeearjun/student-management-system
+
 ## Project Overview
 
 This project is designed for academic and administrative use cases where different users need different levels of access.
