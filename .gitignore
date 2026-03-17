@@ -1,0 +1,15 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local runtime files
+public/uploads/profile-images/*
+!public/uploads/profile-images/.gitkeep
+
+# Logs / temp
+*.log
+*.tmp
+*.temp
+

@@ -1,0 +1,138 @@
+:root {
+    --sms-sidebar: #123458;
+    --sms-sidebar-accent: #1f6aa5;
+    --sms-bg: #f4f7fb;
+    --sms-card: #ffffff;
+    --sms-text: #203040;
+    --sms-muted: #6a7a8c;
+    --sms-border: #d9e2ec;
+    --sms-highlight: #f59e0b;
+}
+
+body {
+    background:
+        radial-gradient(circle at top left, rgba(31, 106, 165, 0.14), transparent 28%),
+        linear-gradient(180deg, #f8fbff 0%, var(--sms-bg) 45%, #edf3f9 100%);
+    color: var(--sms-text);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+.auth-shell {
+    min-height: 100vh;
+}
+
+.auth-card {
+    border: 0;
+    border-radius: 1.25rem;
+    box-shadow: 0 24px 60px rgba(18, 52, 88, 0.16);
+}
+
+.auth-brand {
+    background: linear-gradient(160deg, var(--sms-sidebar) 0%, var(--sms-sidebar-accent) 100%);
+    color: #fff;
+    border-radius: 1.25rem 0 0 1.25rem;
+}
+
+.layout-shell {
+    min-height: 100vh;
+}
+
+.sidebar {
+    background: linear-gradient(180deg, var(--sms-sidebar) 0%, #0b2238 100%);
+    min-height: 100vh;
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.86);
+    border-radius: 0.75rem;
+    margin-bottom: 0.35rem;
+    padding: 0.7rem 0.85rem;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.content-wrapper {
+    min-height: 100vh;
+}
+
+.topbar {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(217, 226, 236, 0.8);
+}
+
+.stats-card,
+.module-card {
+    background: var(--sms-card);
+    border: 1px solid rgba(217, 226, 236, 0.75);
+    border-radius: 1rem;
+    box-shadow: 0 14px 34px rgba(16, 24, 40, 0.06);
+}
+
+.stats-card .icon-wrap {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(31, 106, 165, 0.12);
+    color: var(--sms-sidebar-accent);
+}
+
+.card-header-clean {
+    background: transparent;
+    border-bottom: 1px solid rgba(217, 226, 236, 0.75);
+}
+
+.table thead th {
+    border-bottom-width: 1px;
+    color: var(--sms-muted);
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.section-title {
+    font-weight: 700;
+    color: var(--sms-sidebar);
+}
+
+.small-muted {
+    color: var(--sms-muted);
+}
+
+.list-summary {
+    color: var(--sms-muted);
+    font-size: 0.93rem;
+}
+
+.page-actions {
+    gap: 0.75rem;
+}
+
+.badge-soft {
+    background: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+}
+
+.empty-state {
+    border: 1px dashed var(--sms-border);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        min-height: auto;
+    }
+}
