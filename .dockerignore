@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.vscode
+node_modules
+npm-debug.log
+playwright-report
+test-results
+public/uploads/profile-images/*
+!public/uploads/profile-images/.gitkeep
+

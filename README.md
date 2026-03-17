@@ -13,6 +13,24 @@ This project is designed for academic and administrative use cases where differe
 
 The application uses beginner-readable plain PHP with modular controllers, models, reusable helpers, PDO prepared statements, CSRF protection, session authentication, and audit logging.
 
+## Screenshots
+
+### Login
+
+![Login](assets/screenshots/login.png)
+
+### Dashboard
+
+![Dashboard](assets/screenshots/dashboard.png)
+
+### Students
+
+![Students](assets/screenshots/students.png)
+
+### Marks Entry
+
+![Marks Entry](assets/screenshots/marks.png)
+
 ## Features
 
 - Secure login and logout with hashed passwords
@@ -128,6 +146,27 @@ If you prefer phpMyAdmin, import `database/schema.sql` first and then `database/
 ```text
 http://localhost/student-management-system/
 ```
+
+## Railway / Render Deployment Notes
+
+This repository now includes a `Dockerfile`, so Railway or Render can build it directly from GitHub without needing local XAMPP.
+
+Set these environment variables on the deployment platform:
+
+- `SMS_DB_HOST`
+- `SMS_DB_PORT`
+- `SMS_DB_NAME`
+- `SMS_DB_USER`
+- `SMS_DB_PASS`
+
+General deployment flow:
+
+1. Create a MySQL service on Railway or Render.
+2. Connect this GitHub repository.
+3. Let the platform build using the included `Dockerfile`.
+4. Add the database environment variables from your hosted MySQL instance.
+5. Import `database/schema.sql` and `database/seed.sql` into the hosted database.
+6. Open the generated service URL and test login with the seeded accounts.
 
 ## Default Seeded Users and Credentials
 
