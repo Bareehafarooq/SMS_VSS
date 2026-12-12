@@ -33,6 +33,75 @@ function student_visibility_sql(?array $user): array
     return ['', []];
 }
 
+/**
+ * Builds the WHERE fragment for the student list filters (search, department,
+ * class, status). Shared by the list, the count and the status summary so
+ * they always agree. Search now also matches the student's email.
+ */
+function student_filter_sql(array $filters, bool $includeStatus = true): array
+{
+    $sql = '';
+    $params = [];
+
+    if (!empty($filters['search'])) {
+        $sql .= ' AND (
+            s.roll_number LIKE :search_roll
+            OR CONCAT(s.first_name, " ", s.last_name) LIKE :search_name
+            OR d.name LIKE :search_department
+            OR s.email LIKE :search_email
+        )';
+        $searchValue = '%' . $filters['search'] . '%';
+        $params['search_roll'] = $searchValue;
+        $params['search_name'] = $searchValue;
+        $params['search_department'] = $searchValue;
+        $params['search_email'] = $searchValue;
+    }
+
+    if (!empty($filters['department_id'])) {
+        $sql .= ' AND s.department_id = :department_id';
+        $params['department_id'] = (int) $filters['department_id'];
+    }
+
+    if (!empty($filters['class_id'])) {
+        $sql .= ' AND s.class_id = :class_id';
+        $params['class_id'] = (int) $filters['class_id'];
+    }
+
+    if ($includeStatus && !empty($filters['status'])) {
+        $sql .= ' AND s.status = :status';
+        $params['status'] = $filters['status'];
+    }
+
+    return [$sql, $params];
+}
+
+/**
+ * Whitelisted sort options for the student list. Only these keys can reach
+ * the ORDER BY clause, so user input is never placed into SQL directly.
+ */
+function student_sort_options(): array
+{
+    return [
+        'roll_number' => 's.roll_number',
+        'name' => 's.first_name, s.last_name',
+        'department' => 'department_name',
+        'admission_date' => 's.admission_date',
+        'created_at' => 's.created_at',
+    ];
+}
+
+function student_order_sql(string $sort, string $direction): string
+{
+    $options = student_sort_options();
+    $column = $options[$sort] ?? $options['created_at'];
+    $direction = strtolower($direction) === 'asc' ? 'ASC' : 'DESC';
+
+    // Apply the direction to every column in the sort key, then add a stable tie-breaker.
+    $parts = array_map(static fn (string $part): string => trim($part) . ' ' . $direction, explode(',', $column));
+
+    return ' ORDER BY ' . implode(', ', $parts) . ', s.id ' . $direction;
+}
+
 function count_students(array $filters = [], ?array $user = null): int
 {
     $sql = 'SELECT COUNT(DISTINCT s.id)
@@ -46,32 +115,9 @@ function count_students(array $filters = [], ?array $user = null): int
     $sql .= $visibilitySql;
     $params = array_merge($params, $visibilityParams);
 
-    if (!empty($filters['search'])) {
-        $sql .= ' AND (
-            s.roll_number LIKE :search_roll
-            OR CONCAT(s.first_name, " ", s.last_name) LIKE :search_name
-            OR d.name LIKE :search_department
-        )';
-        $searchValue = '%' . $filters['search'] . '%';
-        $params['search_roll'] = $searchValue;
-        $params['search_name'] = $searchValue;
-        $params['search_department'] = $searchValue;
-    }
-
-    if (!empty($filters['department_id'])) {
-        $sql .= ' AND s.department_id = :department_id';
-        $params['department_id'] = (int) $filters['department_id'];
-    }
-
-    if (!empty($filters['class_id'])) {
-        $sql .= ' AND s.class_id = :class_id';
-        $params['class_id'] = (int) $filters['class_id'];
-    }
-
-    if (!empty($filters['status'])) {
-        $sql .= ' AND s.status = :status';
-        $params['status'] = $filters['status'];
-    }
+    [$filterSql, $filterParams] = student_filter_sql($filters);
+    $sql .= $filterSql;
+    $params = array_merge($params, $filterParams);
 
     $statement = db()->prepare($sql);
     $statement->execute($params);
@@ -79,7 +125,7 @@ function count_students(array $filters = [], ?array $user = null): int
     return (int) $statement->fetchColumn();
 }
 
-function find_students_paginated(array $filters, int $limit, int $offset, ?array $user = null): array
+function find_students_paginated(array $filters, int $limit, int $offset, ?array $user = null, string $sort = 'created_at', string $direction = 'desc'): array
 {
     $sql = 'SELECT DISTINCT s.*,
                    d.name AS department_name,
@@ -96,34 +142,11 @@ function find_students_paginated(array $filters, int $limit, int $offset, ?array
     $sql .= $visibilitySql;
     $params = array_merge($params, $visibilityParams);
 
-    if (!empty($filters['search'])) {
-        $sql .= ' AND (
-            s.roll_number LIKE :search_roll
-            OR CONCAT(s.first_name, " ", s.last_name) LIKE :search_name
-            OR d.name LIKE :search_department
-        )';
-        $searchValue = '%' . $filters['search'] . '%';
-        $params['search_roll'] = $searchValue;
-        $params['search_name'] = $searchValue;
-        $params['search_department'] = $searchValue;
-    }
+    [$filterSql, $filterParams] = student_filter_sql($filters);
+    $sql .= $filterSql;
+    $params = array_merge($params, $filterParams);
 
-    if (!empty($filters['department_id'])) {
-        $sql .= ' AND s.department_id = :department_id';
-        $params['department_id'] = (int) $filters['department_id'];
-    }
-
-    if (!empty($filters['class_id'])) {
-        $sql .= ' AND s.class_id = :class_id';
-        $params['class_id'] = (int) $filters['class_id'];
-    }
-
-    if (!empty($filters['status'])) {
-        $sql .= ' AND s.status = :status';
-        $params['status'] = $filters['status'];
-    }
-
-    $sql .= ' ORDER BY s.created_at DESC LIMIT :limit_rows OFFSET :offset_rows';
+    $sql .= student_order_sql($sort, $direction) . ' LIMIT :limit_rows OFFSET :offset_rows';
 
     $statement = db()->prepare($sql);
     foreach ($params as $key => $value) {
@@ -136,11 +159,11 @@ function find_students_paginated(array $filters, int $limit, int $offset, ?array
     return $statement->fetchAll();
 }
 
-function find_students_for_export(array $filters = [], ?array $user = null): array
+function find_students_for_export(array $filters = [], ?array $user = null, string $sort = 'created_at', string $direction = 'desc'): array
 {
     $totalRows = count_students($filters, $user);
 
-    return find_students_paginated($filters, max($totalRows, 1), 0, $user);
+    return find_students_paginated($filters, max($totalRows, 1), 0, $user, $sort, $direction);
 }
 
 function find_student_by_id(int $id, ?array $user = null): ?array
@@ -349,4 +372,37 @@ function find_student_counts_by_class(): array
     );
 
     return $statement->fetchAll();
+}
+
+/**
+ * Number of students per status (active, inactive, graduated, suspended),
+ * respecting the current search/department/class filters and the user's
+ * visibility scope. The status filter itself is ignored so every chip
+ * shows its own total.
+ */
+function count_students_by_status(array $filters = [], ?array $user = null): array
+{
+    $counts = ['active' => 0, 'inactive' => 0, 'graduated' => 0, 'suspended' => 0];
+
+    $sql = 'SELECT s.status, COUNT(DISTINCT s.id) AS total
+            FROM students s
+            INNER JOIN departments d ON d.id = s.department_id
+            INNER JOIN classes c ON c.id = s.class_id
+            WHERE s.deleted_at IS NULL';
+
+    [$visibilitySql, $params] = student_visibility_sql($user);
+    $sql .= $visibilitySql;
+
+    [$filterSql, $filterParams] = student_filter_sql($filters, false);
+    $sql .= $filterSql . ' GROUP BY s.status';
+    $params = array_merge($params, $filterParams);
+
+    $statement = db()->prepare($sql);
+    $statement->execute($params);
+
+    foreach ($statement->fetchAll() as $row) {
+        $counts[$row['status']] = (int) $row['total'];
+    }
+
+    return $counts;
 }

@@ -16,6 +16,7 @@ function students_index(): void
         'class_id' => normalize_string($_GET['class_id'] ?? ''),
         'status' => normalize_string($_GET['status'] ?? ''),
     ];
+    [$sort, $direction] = students_sort_from_request();
 
     $totalRows = count_students($filters, $currentUser);
     $totalPages = (int) max(1, ceil($totalRows / $perPage));
@@ -24,11 +25,15 @@ function students_index(): void
 
     render('students/index', [
         'pageTitle' => 'Students',
-        'students' => find_students_paginated($filters, $perPage, $offset, $currentUser),
+        'students' => find_students_paginated($filters, $perPage, $offset, $currentUser, $sort, $direction),
         'departments' => find_departments('active'),
         'classes' => find_classes(),
         'filters' => $filters,
+        'sort' => $sort,
+        'direction' => $direction,
+        'statusCounts' => count_students_by_status($filters, $currentUser),
         'page' => $page,
+        'perPage' => $perPage,
         'totalPages' => $totalPages,
         'totalRows' => $totalRows,
     ]);
@@ -100,11 +105,14 @@ function students_view(): void
         abort(404, 'Student not found or not accessible.');
     }
 
+    $marks = find_marks_for_student($studentId, auth_user());
+
     render('students/view', [
         'pageTitle' => 'Student Profile',
         'student' => $student,
         'enrollments' => find_enrollments(['student_id' => $studentId], auth_user()),
-        'marks' => find_marks_for_student($studentId, auth_user()),
+        'marks' => $marks,
+        'marksSummary' => marks_summary($marks),
     ]);
 }
 
@@ -215,12 +223,13 @@ function students_export(): void
 {
     require_permission_guard('students.export');
 
+    [$sort, $direction] = students_sort_from_request();
     $rows = find_students_for_export([
         'search' => normalize_string($_GET['search'] ?? ''),
         'department_id' => normalize_string($_GET['department_id'] ?? ''),
         'class_id' => normalize_string($_GET['class_id'] ?? ''),
         'status' => normalize_string($_GET['status'] ?? ''),
-    ], auth_user());
+    ], auth_user(), $sort, $direction);
 
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename=students_export.csv');
@@ -244,6 +253,26 @@ function students_export(): void
 
     fclose($output);
     exit;
+}
+
+/**
+ * Reads ?sort= and ?dir= from the URL and falls back to "newest first"
+ * when the value is not one of the whitelisted options.
+ */
+function students_sort_from_request(): array
+{
+    $sort = normalize_string($_GET['sort'] ?? 'created_at');
+    $direction = strtolower(normalize_string($_GET['dir'] ?? 'desc'));
+
+    if (!array_key_exists($sort, student_sort_options())) {
+        $sort = 'created_at';
+    }
+
+    if (!in_array($direction, ['asc', 'desc'], true)) {
+        $direction = 'desc';
+    }
+
+    return [$sort, $direction];
 }
 
 function students_form_data(): array

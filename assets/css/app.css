@@ -1,118 +1,379 @@
+/* ==========================================================================
+   Student Management System – "Teal Slate" theme
+   Built on Bootstrap 5.3. Colours, layout and components for the app.
+   ========================================================================== */
+
 :root {
-    --sms-sidebar: #123458;
-    --sms-sidebar-accent: #1f6aa5;
-    --sms-bg: #f4f7fb;
+    /* Palette */
+    --sms-primary: #0f766e;
+    --sms-primary-hover: #115e59;
+    --sms-primary-soft: #e6f4f2;
+    --sms-primary-ring: rgba(15, 118, 110, 0.18);
+    --sms-accent: #f97316;
+
+    --sms-sidebar: #0f172a;
+    --sms-sidebar-2: #13203a;
+    --sms-sidebar-text: #cbd5e1;
+
+    --sms-bg: #f2f5f7;
     --sms-card: #ffffff;
-    --sms-text: #203040;
-    --sms-muted: #6a7a8c;
-    --sms-border: #d9e2ec;
-    --sms-highlight: #f59e0b;
+    --sms-text: #1e293b;
+    --sms-muted: #64748b;
+    --sms-border: #e2e8f0;
+
+    --sms-radius: 0.75rem;
+    --sms-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --sms-shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.10);
+
+    /* Bootstrap overrides so .btn-primary, .text-primary, links etc. use the theme */
+    --bs-primary: #0f766e;
+    --bs-primary-rgb: 15, 118, 110;
+    --bs-link-color: #0f766e;
+    --bs-link-color-rgb: 15, 118, 110;
+    --bs-link-hover-color: #115e59;
+    --bs-link-hover-color-rgb: 17, 94, 89;
+    --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bs-body-color: #1e293b;
+    --bs-border-color: #e2e8f0;
 }
 
 body {
-    background:
-        radial-gradient(circle at top left, rgba(31, 106, 165, 0.14), transparent 28%),
-        linear-gradient(180deg, #f8fbff 0%, var(--sms-bg) 45%, #edf3f9 100%);
+    background: var(--sms-bg);
     color: var(--sms-text);
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
+/* ---- Buttons & Bootstrap components ------------------------------------ */
+.btn {
+    border-radius: 0.55rem;
+    font-weight: 500;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--sms-primary);
+    --bs-btn-border-color: var(--sms-primary);
+    --bs-btn-hover-bg: var(--sms-primary-hover);
+    --bs-btn-hover-border-color: var(--sms-primary-hover);
+    --bs-btn-active-bg: var(--sms-primary-hover);
+    --bs-btn-active-border-color: var(--sms-primary-hover);
+    --bs-btn-disabled-bg: var(--sms-primary);
+    --bs-btn-disabled-border-color: var(--sms-primary);
+    --bs-btn-focus-shadow-rgb: 15, 118, 110;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--sms-primary);
+    --bs-btn-border-color: var(--sms-primary);
+    --bs-btn-hover-bg: var(--sms-primary);
+    --bs-btn-hover-border-color: var(--sms-primary);
+    --bs-btn-active-bg: var(--sms-primary-hover);
+    --bs-btn-active-border-color: var(--sms-primary-hover);
+    --bs-btn-focus-shadow-rgb: 15, 118, 110;
+}
+
+.pagination {
+    --bs-pagination-color: var(--sms-primary);
+    --bs-pagination-hover-color: var(--sms-primary-hover);
+    --bs-pagination-focus-color: var(--sms-primary-hover);
+    --bs-pagination-active-bg: var(--sms-primary);
+    --bs-pagination-active-border-color: var(--sms-primary);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem var(--sms-primary-ring);
+}
+
+.pagination .page-link {
+    border-radius: 0.5rem;
+    margin: 0 0.15rem;
+}
+
+.progress {
+    --bs-progress-bar-bg: var(--sms-primary);
+    --bs-progress-bg: #e9eef2;
+    border-radius: 999px;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+    border-color: var(--sms-border);
+    border-radius: 0.55rem;
+}
+
+.input-group > .form-control,
+.input-group > .input-group-text {
+    border-radius: 0.55rem;
+}
+
+.input-group > :not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.input-group > :not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.input-group-text {
+    background: #f8fafc;
+    color: var(--sms-muted);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--sms-primary);
+    box-shadow: 0 0 0 0.2rem var(--sms-primary-ring);
+}
+
+.form-check-input:checked {
+    background-color: var(--sms-primary);
+    border-color: var(--sms-primary);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.alert {
+    border-radius: var(--sms-radius);
+    border-width: 0 0 0 4px;
+}
+
+.badge {
+    font-weight: 600;
+    border-radius: 0.4rem;
+}
+
+/* ---- Login page ------------------------------------------------------- */
 .auth-shell {
     min-height: 100vh;
+    background:
+        linear-gradient(135deg, rgba(15, 118, 110, 0.08) 0%, rgba(15, 23, 42, 0.04) 100%),
+        var(--sms-bg);
 }
 
 .auth-card {
-    border: 0;
-    border-radius: 1.25rem;
-    box-shadow: 0 24px 60px rgba(18, 52, 88, 0.16);
+    border: 1px solid var(--sms-border);
+    border-radius: 1rem;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.10);
 }
 
 .auth-brand {
-    background: linear-gradient(160deg, var(--sms-sidebar) 0%, var(--sms-sidebar-accent) 100%);
+    position: relative;
     color: #fff;
-    border-radius: 1.25rem 0 0 1.25rem;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.14) 0, transparent 40%),
+        linear-gradient(150deg, #0f766e 0%, #0f172a 100%);
+    border-radius: 1rem 0 0 1rem;
+    min-height: 260px;
 }
 
+.auth-brand::after {
+    content: "";
+    position: absolute;
+    left: 3rem;
+    bottom: 2.5rem;
+    width: 3rem;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--sms-accent);
+}
+
+@media (max-width: 991.98px) {
+    .auth-brand {
+        border-radius: 1rem 1rem 0 0;
+    }
+}
+
+/* ---- App layout ------------------------------------------------------- */
 .layout-shell {
     min-height: 100vh;
 }
 
 .sidebar {
-    background: linear-gradient(180deg, var(--sms-sidebar) 0%, #0b2238 100%);
+    background: linear-gradient(180deg, var(--sms-sidebar) 0%, var(--sms-sidebar-2) 100%);
     min-height: 100vh;
 }
 
-.sidebar .nav-link {
-    color: rgba(255, 255, 255, 0.86);
-    border-radius: 0.75rem;
-    margin-bottom: 0.35rem;
-    padding: 0.7rem 0.85rem;
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #fff;
 }
 
-.sidebar .nav-link:hover,
+.sidebar-brand .brand-icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sms-primary);
+    color: #fff;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.sidebar-brand .brand-text {
+    font-weight: 700;
+    line-height: 1.2;
+    font-size: 1rem;
+}
+
+.sidebar .nav-link {
+    color: var(--sms-sidebar-text);
+    border-radius: 0.6rem;
+    margin-bottom: 0.25rem;
+    padding: 0.6rem 0.8rem;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+}
+
 .sidebar .nav-link.active {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(20, 184, 166, 0.16);
+    border-left-color: #2dd4bf;
     color: #fff;
 }
 
 .content-wrapper {
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.content-wrapper > section {
+    flex: 1 0 auto;
 }
 
 .topbar {
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(217, 226, 236, 0.8);
+    background: #fff;
+    border-bottom: 1px solid var(--sms-border);
 }
 
+.topbar .topbar-kicker {
+    color: var(--sms-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.app-footer {
+    border-top: 1px solid var(--sms-border);
+    padding-top: 1rem;
+}
+
+/* ---- Cards ------------------------------------------------------------ */
 .stats-card,
 .module-card {
     background: var(--sms-card);
-    border: 1px solid rgba(217, 226, 236, 0.75);
-    border-radius: 1rem;
-    box-shadow: 0 14px 34px rgba(16, 24, 40, 0.06);
+    border: 1px solid var(--sms-border);
+    border-radius: var(--sms-radius);
+    box-shadow: var(--sms-shadow);
+}
+
+.stats-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.stats-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--sms-primary);
+    opacity: 0.85;
 }
 
 .stats-card .icon-wrap {
     width: 3rem;
     height: 3rem;
-    border-radius: 0.9rem;
+    border-radius: 0.75rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(31, 106, 165, 0.12);
-    color: var(--sms-sidebar-accent);
+    background: var(--sms-primary-soft);
+    color: var(--sms-primary);
+    font-size: 1.25rem;
+}
+
+.stats-card-link {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.stats-card-link:hover .stats-card,
+.stats-card-link:focus-visible .stats-card {
+    transform: translateY(-3px);
+    box-shadow: var(--sms-shadow-hover);
+    border-color: rgba(15, 118, 110, 0.35);
+}
+
+.stats-card-more {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.stats-card-link:hover .stats-card-more,
+.stats-card-link:focus-visible .stats-card-more {
+    opacity: 1;
+}
+
+.mini-stat {
+    background: #f8fafc;
+    border: 1px solid var(--sms-border);
+    border-radius: 0.65rem;
+}
+
+.stats-card.mini-stat {
+    background: var(--sms-card);
 }
 
 .card-header-clean {
     background: transparent;
-    border-bottom: 1px solid rgba(217, 226, 236, 0.75);
+    border-bottom: 1px solid var(--sms-border);
 }
 
-.table thead th {
-    border-bottom-width: 1px;
-    color: var(--sms-muted);
-    font-size: 0.88rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.form-label {
-    font-weight: 600;
-}
-
-.section-title {
+.card-header-clean h2,
+.card-header-clean h3 {
     font-weight: 700;
-    color: var(--sms-sidebar);
 }
 
-.small-muted {
+.card-header-clean .bi {
+    color: var(--sms-primary);
+}
+
+.empty-state {
+    border: 1px dashed #cbd5e1;
+    border-radius: var(--sms-radius);
+    background: #f8fafc;
+}
+
+/* ---- Headings & text ---------------------------------------------------- */
+.section-title {
+    font-weight: 800;
+    color: var(--sms-sidebar);
+    letter-spacing: -0.01em;
+}
+
+.small-muted,
+.list-summary {
     color: var(--sms-muted);
 }
 
 .list-summary {
-    color: var(--sms-muted);
     font-size: 0.93rem;
 }
 
@@ -121,18 +382,240 @@ body {
 }
 
 .badge-soft {
-    background: rgba(245, 158, 11, 0.12);
-    color: #92400e;
+    background: rgba(249, 115, 22, 0.12);
+    color: #9a3412;
 }
 
-.empty-state {
-    border: 1px dashed var(--sms-border);
+/* ---- Tables ------------------------------------------------------------ */
+.table {
+    --bs-table-hover-bg: rgba(15, 118, 110, 0.04);
+}
+
+.table thead th {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--sms-border);
+    color: var(--sms-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+.table > :not(caption) > * > * {
+    border-color: #eef2f6;
+}
+
+.students-table .btn {
+    white-space: nowrap;
+}
+
+.sort-link {
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sort-link:hover,
+.sort-link.active {
+    color: var(--sms-primary);
+}
+
+/* ---- Avatars (initials) ------------------------------------------------ */
+.avatar-circle {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    color: #fff;
+}
+
+.avatar-circle.avatar-sm {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.75rem;
+    border-radius: 0.55rem;
+}
+
+.avatar-circle.avatar-lg {
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.35rem;
     border-radius: 1rem;
-    background: rgba(255, 255, 255, 0.7);
 }
 
+.avatar-blue { background: #2563eb; }
+.avatar-green { background: #0f766e; }
+.avatar-purple { background: #7c3aed; }
+.avatar-orange { background: #ea580c; }
+.avatar-teal { background: #0891b2; }
+.avatar-pink { background: #db2777; }
+
+/* ---- Dashboard ---------------------------------------------------------- */
+.welcome-banner {
+    background:
+        linear-gradient(110deg, var(--sms-primary-soft) 0%, #ffffff 65%);
+    border-left: 4px solid var(--sms-primary);
+}
+
+.quick-action {
+    border: 1px solid var(--sms-border);
+    border-radius: var(--sms-radius);
+    background: #fff;
+    color: var(--sms-sidebar);
+    transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.quick-action i {
+    color: var(--sms-primary);
+}
+
+.quick-action:hover,
+.quick-action:focus-visible {
+    background: var(--sms-primary-soft);
+    border-color: rgba(15, 118, 110, 0.4);
+    color: var(--sms-sidebar);
+    transform: translateY(-2px);
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+
+.status-legend {
+    border-radius: 0.6rem;
+}
+
+.status-legend:hover {
+    background: var(--sms-primary-soft);
+}
+
+/* ---- Status chips (students list) -------------------------------------- */
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--sms-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--sms-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.status-chip:hover {
+    border-color: var(--sms-primary);
+    color: var(--sms-primary);
+}
+
+.status-chip .chip-count {
+    background: rgba(30, 41, 59, 0.08);
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+    font-size: 0.8rem;
+}
+
+.status-chip.active {
+    background: var(--sms-primary);
+    border-color: var(--sms-primary);
+    color: #fff;
+}
+
+.status-chip.active .chip-count {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.status-chip-active i { color: #198754; }
+.status-chip-inactive i { color: #6c757d; }
+.status-chip-graduated i { color: var(--sms-primary); }
+.status-chip-suspended i { color: #d97706; }
+.status-chip.active i { color: #fff; }
+
+/* ---- Forms & profile --------------------------------------------------- */
+.form-section-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sms-primary);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--sms-border);
+}
+
+.profile-hero {
+    border-top: 4px solid var(--sms-primary);
+}
+
+.profile-details dt {
+    color: var(--sms-muted);
+    font-weight: 600;
+}
+
+/* ---- Mobile ------------------------------------------------------------ */
 @media (max-width: 991.98px) {
     .sidebar {
         min-height: auto;
+    }
+
+    .sidebar .nav-link {
+        padding: 0.55rem 0.75rem;
+    }
+
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+    }
+
+    .display-6 {
+        font-size: 2rem;
+    }
+}
+
+/* ---- Print (student profile "Print" button) ---------------------------- */
+@media print {
+    body {
+        background: #fff !important;
+    }
+
+    .content-wrapper {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+    }
+
+    .module-card,
+    .stats-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .progress,
+    .progress-bar,
+    .avatar-circle,
+    .badge,
+    .stats-card::before {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    a {
+        color: inherit !important;
+        text-decoration: none !important;
     }
 }

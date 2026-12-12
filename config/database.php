@@ -27,6 +27,10 @@ function db(): PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
+        // Keep MySQL's clock in step with PHP's timezone (config/app.php).
+        // The MySQL container runs in UTC, so without this NOW() and
+        // CURRENT_TIMESTAMP would be 5 hours behind Pakistan time.
+        $pdo->exec("SET time_zone = '" . (new DateTimeImmutable())->format('P') . "'");
     } catch (PDOException $exception) {
         error_log('Database connection error: ' . $exception->getMessage());
         throw new RuntimeException('Database connection failed. Please verify your database settings in config/app.php.');

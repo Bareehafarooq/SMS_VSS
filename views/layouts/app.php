@@ -11,17 +11,22 @@
 <body>
     <div class="layout-shell container-fluid px-0">
         <div class="row g-0">
-            <aside class="col-lg-2 sidebar p-4">
+            <aside id="appSidebar" class="col-lg-2 sidebar p-4 collapse d-lg-block d-print-none">
                 <?php partial('partials/sidebar', ['currentUser' => $currentUser]); ?>
             </aside>
             <main class="col-lg-10 content-wrapper">
-                <header class="topbar d-flex align-items-center justify-content-between px-4 py-3">
-                    <div>
-                        <div class="small text-uppercase text-muted fw-semibold">Academic Administration</div>
-                        <h1 class="h4 mb-0"><?= e($pageTitle) ?></h1>
+                <header class="topbar d-flex align-items-center justify-content-between px-4 py-3 d-print-none">
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-expanded="false" aria-label="Toggle navigation menu">
+                            <i class="bi bi-list fs-5"></i>
+                        </button>
+                        <div>
+                            <div class="topbar-kicker"><?= e(date('l, d M Y')) ?></div>
+                            <h1 class="h4 mb-0"><?= e($pageTitle) ?></h1>
+                        </div>
                     </div>
                     <div class="d-flex align-items-center gap-3">
-                        <div class="text-end">
+                        <div class="text-end d-none d-sm-block">
                             <div class="fw-semibold"><?= e($currentUser['full_name'] ?? 'Guest') ?></div>
                             <div class="small text-muted"><?= e($currentUser['role_name'] ?? '') ?></div>
                         </div>
@@ -38,6 +43,11 @@
                     <?php partial('partials/alerts', ['flashes' => $flashes]); ?>
                     <?php require $contentView; ?>
                 </section>
+
+                <footer class="app-footer px-4 pb-4 small text-muted d-flex justify-content-between flex-wrap gap-2 d-print-none">
+                    <span>Student Management System</span>
+                    <span><i class="bi bi-clock me-1"></i><?= e(date('d M Y, h:i A T')) ?></span>
+                </footer>
             </main>
         </div>
     </div>

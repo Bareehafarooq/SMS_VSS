@@ -11,6 +11,7 @@ function dashboard_index(): void
     $studentProfile = null;
     $studentMarks = [];
     $teacherAssignments = [];
+    $insights = null;
 
     if ($currentUser['role_slug'] === 'student') {
         $studentProfile = find_student_by_user_id((int) $currentUser['id']);
@@ -23,13 +24,19 @@ function dashboard_index(): void
         $teacherAssignments = find_teacher_assignments((int) $currentUser['id']);
     }
 
+    // Admin and staff see status / department breakdowns on their dashboard.
+    if (!in_array($currentUser['role_slug'], ['student', 'teacher'], true)) {
+        $insights = find_admin_dashboard_insights();
+    }
+
     render('dashboard/index', [
         'pageTitle' => 'Dashboard',
         'stats' => find_dashboard_stats($currentUser),
         'recentStudents' => find_recent_students(5, $currentUser['role_slug'] === 'student' ? $currentUser : ($currentUser['role_slug'] === 'teacher' ? $currentUser : null)),
-        'recentLogs' => $currentUser['role_slug'] === 'student' ? [] : find_recent_audit_logs(8),
         'studentProfile' => $studentProfile,
         'studentMarks' => $studentMarks,
+        'studentSummary' => marks_summary($studentMarks),
         'teacherAssignments' => $teacherAssignments,
+        'insights' => $insights,
     ]);
 }

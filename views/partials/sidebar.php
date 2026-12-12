@@ -1,9 +1,8 @@
 <div class="d-flex flex-column h-100">
-    <div class="mb-4">
-        <div class="badge badge-soft px-3 py-2 mb-3">SMS</div>
-        <h2 class="h5 text-white mb-1">Student Management</h2>
-        <p class="text-white-50 small mb-0">Secure PHP + MySQL academic administration portal.</p>
-    </div>
+    <a href="<?= e(url('dashboard')) ?>" class="sidebar-brand text-decoration-none mb-4 pb-3 border-bottom border-light border-opacity-10">
+        <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        <span class="brand-text">Student Management System</span>
+    </a>
 
     <nav class="nav flex-column mb-4">
         <?php if (has_permission('dashboard.view')): ?>
@@ -71,20 +70,5 @@
         <a class="nav-link <?= route_is('profile') ? 'active' : '' ?>" href="<?= e(url('profile')) ?>">
             <i class="bi bi-person-circle me-2"></i>My Profile
         </a>
-        <?php if (!empty($appConfig['developer']['github']) || !empty($appConfig['developer']['linkedin'])): ?>
-            <div class="mt-4 pt-3 border-top border-light border-opacity-10">
-                <div class="small text-uppercase text-white-50 fw-semibold mb-2">Developer</div>
-                <?php if (!empty($appConfig['developer']['github'])): ?>
-                    <a class="nav-link" href="<?= e($appConfig['developer']['github']) ?>" target="_blank" rel="noopener noreferrer">
-                        <i class="bi bi-github me-2"></i>GitHub
-                    </a>
-                <?php endif; ?>
-                <?php if (!empty($appConfig['developer']['linkedin'])): ?>
-                    <a class="nav-link" href="<?= e($appConfig['developer']['linkedin']) ?>" target="_blank" rel="noopener noreferrer">
-                        <i class="bi bi-linkedin me-2"></i>LinkedIn
-                    </a>
-                <?php endif; ?>
-            </div>
-        <?php endif; ?>
     </div>
 </div>

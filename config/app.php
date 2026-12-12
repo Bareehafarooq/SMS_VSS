@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 return [
     'app_name' => 'Student Management System',
-    'timezone' => 'Asia/Calcutta',
+    'timezone' => 'Asia/Karachi',
     'developer' => [
-        'name' => 'Archee Arjun',
-        'github' => 'https://github.com/archeearjun',
-        'linkedin' => 'https://www.linkedin.com/in/archeearjun',
+        'name' => '',
+        'github' => '',
+        'linkedin' => '',
     ],
     'db' => [
         'host' => getenv('SMS_DB_HOST') ?: '127.0.0.1',

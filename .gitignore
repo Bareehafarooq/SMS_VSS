@@ -13,3 +13,6 @@ public/uploads/profile-images/*
 *.tmp
 *.temp
 
+# Environment variables and database backups
+.env
+backups/

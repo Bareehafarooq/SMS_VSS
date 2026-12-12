@@ -9,3 +9,6 @@ test-results
 public/uploads/profile-images/*
 !public/uploads/profile-images/.gitkeep
 
+# Environment variables and database backups
+.env
+backups/

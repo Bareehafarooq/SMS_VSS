@@ -23,7 +23,7 @@ function enrollment_visibility_sql(?array $user): array
 
     if ($user['role_slug'] === 'student') {
         return [
-            ' AND s.user_id = :student_user_id',
+            ' AND st.user_id = :student_user_id',
             ['student_user_id' => (int) $user['id']],
         ];
     }

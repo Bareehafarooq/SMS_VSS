@@ -245,3 +245,178 @@ function grade_from_score(float $score, float $maxMarks = 100.0): string
         default => 'F',
     };
 }
+
+/*
+|--------------------------------------------------------------------------
+| UI helpers added for the ITL-422 customisation
+|--------------------------------------------------------------------------
+| Small, dependency-free helpers used by the improved dashboard and
+| student pages. Existing functions above are unchanged.
+*/
+
+function initials(?string $firstName, ?string $lastName = ''): string
+{
+    $hasMb = function_exists('mb_substr');
+    $first = trim((string) $firstName);
+    $last = trim((string) $lastName);
+    $result = $hasMb
+        ? mb_strtoupper(mb_substr($first, 0, 1) . mb_substr($last, 0, 1))
+        : strtoupper(substr($first, 0, 1) . substr($last, 0, 1));
+
+    return $result !== '' ? $result : '?';
+}
+
+function avatar_class(?string $seed): string
+{
+    $palette = ['avatar-blue', 'avatar-green', 'avatar-purple', 'avatar-orange', 'avatar-teal', 'avatar-pink'];
+
+    return $palette[abs(crc32((string) $seed)) % count($palette)];
+}
+
+function age_from_date(?string $dateOfBirth): ?int
+{
+    if (empty($dateOfBirth)) {
+        return null;
+    }
+
+    try {
+        $dob = new DateTimeImmutable($dateOfBirth);
+    } catch (Exception) {
+        return null;
+    }
+
+    $today = new DateTimeImmutable('today');
+
+    return $dob > $today ? null : $dob->diff($today)->y;
+}
+
+function percentage_of(mixed $obtained, mixed $maximum): ?float
+{
+    if ($obtained === null || $obtained === '' || $maximum === null || (float) $maximum <= 0.0) {
+        return null;
+    }
+
+    return round(((float) $obtained / (float) $maximum) * 100, 1);
+}
+
+function progress_class(?float $percentage): string
+{
+    return match (true) {
+        $percentage === null => 'bg-secondary',
+        $percentage >= 80 => 'bg-success',
+        $percentage >= 60 => 'bg-info',
+        $percentage >= 50 => 'bg-warning',
+        default => 'bg-danger',
+    };
+}
+
+/**
+ * Summarise a list of mark rows (as returned by find_marks_for_student()).
+ * Only rows that already have marks are counted towards the average.
+ */
+function marks_summary(array $marks): array
+{
+    $obtainedTotal = 0.0;
+    $maximumTotal = 0.0;
+    $graded = 0;
+
+    foreach ($marks as $row) {
+        if (($row['marks_obtained'] ?? null) === null || (float) ($row['max_marks'] ?? 0) <= 0.0) {
+            continue;
+        }
+
+        $obtainedTotal += (float) $row['marks_obtained'];
+        $maximumTotal += (float) $row['max_marks'];
+        $graded++;
+    }
+
+    $average = $maximumTotal > 0.0 ? round(($obtainedTotal / $maximumTotal) * 100, 1) : null;
+
+    return [
+        'subjects' => count($marks),
+        'graded' => $graded,
+        'pending' => count($marks) - $graded,
+        'average' => $average,
+        'grade' => $average !== null ? grade_from_score($average) : '-',
+    ];
+}
+
+/**
+ * Compact pagination: first, last, current +/- $window, with gaps and prev/next.
+ * Each item: ['label', 'url', 'active', 'disabled'].
+ */
+function paginate_window(int $page, int $totalPages, int $window = 2): array
+{
+    if ($totalPages <= 1) {
+        return [];
+    }
+
+    $items = [[
+        'label' => '‹ Prev',
+        'url' => current_url(['page' => max(1, $page - 1)]),
+        'active' => false,
+        'disabled' => $page <= 1,
+    ]];
+
+    $previous = 0;
+    for ($index = 1; $index <= $totalPages; $index++) {
+        $inWindow = $index === 1 || $index === $totalPages || abs($index - $page) <= $window;
+        if (!$inWindow) {
+            continue;
+        }
+
+        if ($previous > 0 && $index - $previous > 1) {
+            $items[] = ['label' => '…', 'url' => '#', 'active' => false, 'disabled' => true];
+        }
+
+        $items[] = [
+            'label' => (string) $index,
+            'url' => current_url(['page' => $index]),
+            'active' => $index === $page,
+            'disabled' => false,
+        ];
+        $previous = $index;
+    }
+
+    $items[] = [
+        'label' => 'Next ›',
+        'url' => current_url(['page' => min($totalPages, $page + 1)]),
+        'active' => false,
+        'disabled' => $page >= $totalPages,
+    ];
+
+    return $items;
+}
+
+function showing_range(int $page, int $perPage, int $totalRows): string
+{
+    if ($totalRows === 0) {
+        return 'No records found';
+    }
+
+    $from = (($page - 1) * $perPage) + 1;
+    $to = min($totalRows, $page * $perPage);
+
+    return sprintf('Showing %d–%d of %d records', $from, $to, $totalRows);
+}
+
+/**
+ * Builds a link for a sortable table header. Clicking the active column
+ * toggles the direction; any other column starts ascending.
+ */
+function sort_header(string $column, string $label, string $currentSort, string $currentDir): string
+{
+    $isActive = $currentSort === $column;
+    $nextDir = $isActive && $currentDir === 'asc' ? 'desc' : 'asc';
+    $icon = $isActive
+        ? ($currentDir === 'asc' ? 'bi-sort-up' : 'bi-sort-down')
+        : 'bi-arrow-down-up opacity-25';
+
+    return sprintf(
+        '<a href="%s" class="sort-link%s">%s <i class="bi %s"></i></a>',
+        e(current_url(['sort' => $column, 'dir' => $nextDir, 'page' => 1])),
+        $isActive ? ' active' : '',
+        e($label),
+        $icon
+    );
+}

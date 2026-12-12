@@ -1,278 +1,103 @@
-# Student Management System
+# Dockerized Student Management System
 
-A complete PHP 8 + MySQL 8 student management system built with secure authentication, Role-Based Access Control (RBAC), validated CRUD workflows, academic record handling, and admin-friendly reporting.
+ITL-422 Virtual Systems and Services – Semester Project (BSIT 8, Fall 2026), Bahria University Islamabad.
 
-- Live Demo: https://web-production-81406.up.railway.app
-- GitHub: https://github.com/archeearjun/student-management-system
+A PHP 8.2 + MySQL 8.0 Student Management System deployed as a two-container Docker Compose application, with resource limits, health checks, persistent storage, and a tested database backup and disaster-recovery process.
 
-## Project Overview
+## Architecture
 
-This project is designed for academic and administrative use cases where different users need different levels of access.
+| Component | Details |
+|---|---|
+| `sms_app` | PHP 8.2 CLI container, built-in server on port **8080**, limit 0.50 CPU / 512 MB |
+| `sms_database` | MySQL 8.0 container, internal port 3306 (not published to the host), limit 1 CPU / 1 GB |
+| `sms_network` | Docker bridge network; the app reaches MySQL at hostname `db` |
+| `mysql_data` | Named volume mounted at `/var/lib/mysql` (data survives container restarts and re-creation) |
+| Health checks | App: HTTP request every 30 s · DB: `mysqladmin ping` every 10 s · app starts only after the DB is healthy |
+| Backup / restore | `scripts/backup.ps1` and `scripts/restore.ps1` (PowerShell) |
 
-- Admins can manage users, students, departments, classes, subjects, enrollments, and reports.
-- Staff / registrars can manage student records and academic data, but cannot manage system users.
-- Teachers can view assigned students and update marks only for class-subject combinations they are assigned to.
-- Students can log in and view only their own profile, enrollments, and marks.
+## Requirements
 
-The application uses beginner-readable plain PHP with modular controllers, models, reusable helpers, PDO prepared statements, CSRF protection, session authentication, and audit logging.
+- Docker Desktop (Windows, macOS or Linux) with Docker Compose v2
+- PowerShell (for the backup and restore scripts)
 
-## Screenshots
+## First-time setup
 
-### Login
+```powershell
+# 1. Create your environment file and set your own passwords
+copy .env.example .env
 
-![Login](assets/screenshots/login.png)
+# 2. Build and start both containers
+docker compose up -d --build
 
-### Dashboard
+# 3. Wait until both containers report "healthy"
+docker compose ps
 
-![Dashboard](assets/screenshots/dashboard.png)
-
-### Students
-
-![Students](assets/screenshots/students.png)
-
-### Marks Entry
-
-![Marks Entry](assets/screenshots/marks.png)
-
-## Features
-
-- Secure login and logout with hashed passwords
-- Session-based authentication with session regeneration on login
-- Basic login throttling using the `login_attempts` table
-- Server-side RBAC enforcement with reusable permission guards
-- User management with role assignment, activation/deactivation, and password reset
-- Student CRUD with validation, soft delete, search, filters, pagination, and CSV export
-- Department, class, and subject management
-- Teacher assignment management for controlled mark entry
-- Enrollment workflows with duplicate prevention
-- Marks entry with subject authorization checks for teachers
-- Student self-service profile, enrollments, and marks view
-- Dashboard summary cards and recent activity
-- Reports for students by department, students by class, marks by student, and recent updates
-- Audit log recording for key create, update, delete, login, and logout actions
-
-## Tech Stack
-
-- PHP 8+
-- MySQL 8+
-- PDO with prepared statements
-- HTML5, CSS3, JavaScript
-- Bootstrap 5
-- Bootstrap Icons
-- PHP sessions
-- `password_hash()` / `password_verify()`
-
-## Folder Structure
-
-```text
-student-management-system/
-├── assets/
-│   ├── css/app.css              # Custom dashboard and auth styling
-│   └── js/app.js                # Client-side validation and confirm prompts
-├── config/
-│   ├── app.php                  # Application settings and database defaults
-│   ├── database.php             # Central PDO connection
-│   └── routes.php               # Route-to-controller action map
-├── controllers/                 # Route handlers for each module
-├── database/
-│   ├── schema.sql               # Relational schema
-│   └── seed.sql                 # Roles, permissions, users, and sample academic data
-├── includes/
-│   ├── auth.php                 # Authentication helpers and permission helpers
-│   ├── bootstrap.php            # App bootstrap, session init, shared includes
-│   ├── csrf.php                 # CSRF token generation and validation
-│   ├── helpers.php              # Rendering, redirect, flash, formatting helpers
-│   └── validation.php           # Shared validation helpers
-├── middleware/
-│   ├── auth.php                 # Guest/auth guards
-│   └── permission.php           # Permission and role guards
-├── models/                      # Database access functions for each entity/module
-├── public/
-│   ├── index.php                # Front controller used by the root index
-│   └── uploads/profile-images/  # Reserved for future image upload support
-├── views/                       # Layouts, partials, auth pages, CRUD pages, reports
-├── index.php                    # Root entry point
-└── README.md
+# 4. Create the first administrator account (asks for name, username, email, password)
+docker compose exec app php database/reset_data.php
 ```
 
-## Key Files
+Open **http://localhost:8080** and sign in with the administrator account you created.
 
-- `index.php`: Root entry point that forwards all requests into the app.
-- `public/index.php`: Resolves the current route and runs the matching controller action.
-- `includes/bootstrap.php`: Starts the session, loads helpers, models, controllers, and central app wiring.
-- `includes/auth.php`: Handles current-user lookup, login attempts, logout, and permission checks.
-- `middleware/permission.php`: Blocks unauthorized access on the server side.
-- `models/StudentModel.php`: Student search, pagination, role-aware visibility, CRUD, and reporting queries.
-- `models/EnrollmentModel.php`: Enrollment queries, teacher assignment checks, and enrollment validation helpers.
-- `models/MarkModel.php`: Mark upsert logic and marks report queries.
-- `controllers/*.php`: Each module's GET/POST logic, validation, audit logging, and redirects.
-- `views/layouts/app.php`: Main dashboard layout with sidebar navigation and logout form.
-- `database/schema.sql`: Table definitions, keys, indexes, and constraints.
-- `database/seed.sql`: Seeded roles, permissions, users, departments, classes, subjects, students, and marks.
+The database starts empty (only roles and permissions are created). Add data from inside the application in this order: Departments → Classes → Subjects → Users → Students → Teacher Assignments → Enrollments → Marks.
 
-## Database Setup
+To give a student access to the portal, create a user with the **Student** role, then open the student record → **Edit** → **Student Portal Login** and link the account.
 
-1. Create a MySQL database server instance on XAMPP, WAMP, or LAMP.
-2. Update database credentials in `config/app.php` if your local MySQL username/password differs from the defaults.
-3. Import the schema:
+## Everyday commands
 
-```sql
-SOURCE /path/to/student-management-system/database/schema.sql;
+| Purpose | Command |
+|---|---|
+| Start | `docker compose up -d` |
+| Rebuild after code changes | `docker compose up -d --build app` |
+| Status / health | `docker compose ps` |
+| Logs | `docker compose logs app --tail 30` |
+| Stop (data is kept) | `docker compose stop` or `docker compose down` |
+| Verify resource limits | `docker inspect sms_app --format "{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}"` |
+
+> Never run `docker compose down -v` unless you intend to delete the database volume and all data.
+
+## Backup and disaster recovery
+
+```powershell
+# Create a timestamped SQL backup in .\backups\
+.\scripts\backup.ps1
+
+# Restore a backup into a separate test database (restoring over the live database is blocked)
+.\scripts\restore.ps1 -BackupFile ".\backups\<backup-file>.sql" -TargetDatabase "student_management_recovery_test"
 ```
 
-4. Import the seed data:
+The target test database must exist before restoring. Verify the restore by comparing record counts (e.g. students, users, classes) between the live and restored databases.
 
-```sql
-SOURCE /path/to/student-management-system/database/seed.sql;
+## Clean start
+
+`database/reset_data.php` deletes all application data (users, students, departments, classes, subjects, enrollments, marks, logs) and creates one new administrator. Roles and permissions are kept. Run a backup first if you may need the old data.
+
+```powershell
+docker compose exec app php database/reset_data.php
 ```
 
-If you prefer phpMyAdmin, import `database/schema.sql` first and then `database/seed.sql`.
+## Application features
 
-## How to Run on XAMPP / WAMP / LAMP
+- Role-based access for Admin, Staff, Teacher and Student
+- Dashboard with clickable statistics, students-by-status and students-per-department charts, and quick actions
+- Student list with status filter chips, sortable columns, search (name, roll number, email, department) and department-aware class filter
+- Student profile with summary tiles (subjects, average score, overall grade), marks progress bars and a print view
+- Linking student records to Student-role login accounts
+- Enrollments, teacher assignments, marks entry, reports and CSV export
+- Times shown in Pakistan Standard Time (PHP and MySQL sessions kept in sync)
 
-1. Copy the project folder into your web root.
-   - XAMPP: `htdocs/student-management-system`
-   - WAMP: `www/student-management-system`
-   - LAMP: `/var/www/html/student-management-system`
-2. Ensure Apache and MySQL are running.
-3. Edit `config/app.php` if needed:
-   - `host`
-   - `port`
-   - `name`
-   - `user`
-   - `pass`
-4. Import the SQL files in order:
-   - `database/schema.sql`
-   - `database/seed.sql`
-5. Open the application:
+## Project structure
 
-```text
-http://localhost/student-management-system/
+```
+compose.yaml          Docker Compose services, network, volume, limits, health checks
+Dockerfile            Application image
+.env.example          Environment variable template (copy to .env)
+scripts/              backup.ps1, restore.ps1
+database/             schema.sql, seed.sql (roles/permissions), reset_data.php
+config/ controllers/ models/ views/ includes/ middleware/ assets/ public/
 ```
 
-## Railway / Render Deployment Notes
+## Acknowledgement
 
-This repository now includes a `Dockerfile`, so Railway or Render can build it directly from GitHub without needing local XAMPP.
+The PHP application, including its `Dockerfile`, is based on the open-source Student Management System by Archee Arjun: https://github.com/archeearjun/student-management-system
 
-Set these environment variables on the deployment platform:
-
-- `SMS_DB_HOST`
-- `SMS_DB_PORT`
-- `SMS_DB_NAME`
-- `SMS_DB_USER`
-- `SMS_DB_PASS`
-
-General deployment flow:
-
-1. Create a MySQL service on Railway or Render.
-2. Connect this GitHub repository.
-3. Let the platform build using the included `Dockerfile`.
-4. Add the database environment variables from your hosted MySQL instance.
-5. Import `database/schema.sql` and `database/seed.sql` into the hosted database.
-6. Open the generated service URL and test login with the seeded accounts.
-
-## Default Seeded Users and Credentials
-
-| Role | Username | Email | Password |
-|------|----------|-------|----------|
-| Admin | `admin` | `admin@sms.local` | `Admin@123` |
-| Staff / Registrar | `registrar` | `staff@sms.local` | `Staff@123` |
-| Teacher | `teacher1` | `teacher@sms.local` | `Teacher@123` |
-| Student | `student1` | `student@sms.local` | `Student@123` |
-
-## RBAC Summary
-
-- Admin:
-  - Full access to all modules
-  - Can manage users and all academic records
-- Staff / Registrar:
-  - Can manage students, departments, classes, subjects, teacher assignments, enrollments, and reports
-  - Cannot manage system users
-- Teacher:
-  - Can view only assigned students
-  - Can save marks only for assigned class-subject pairs
-  - Cannot manage users or delete students
-- Student:
-  - Can view own profile, enrollments, and marks only
-  - Cannot edit privileged academic/admin data
-
-## Security Features
-
-- Prepared statements via PDO on all database operations
-- Escaped output with `htmlspecialchars`
-- CSRF tokens on state-changing forms
-- Password hashing with `password_hash()` and verification with `password_verify()`
-- Session-based auth with `session_regenerate_id(true)` on login
-- Login throttling using recent failed attempts
-- Server-side permission guards on protected routes
-- Soft delete for student records
-- Audit log entries for key actions
-- Generic error handling to avoid exposing raw SQL or stack traces to users
-
-## Validation Coverage
-
-- Required field checks across all forms
-- Email validation
-- Phone format validation
-- Date validation
-- Semester and credit range validation
-- Mark range validation and max-mark check
-- Unique checks for username, email, department code, subject code, and roll number
-- Department/class and class/subject relationship consistency checks
-- Duplicate enrollment prevention
-- Duplicate teacher assignment prevention
-
-## Sample Test Checklist
-
-### Authentication
-
-- Open `/` while logged out and confirm it redirects to the login page.
-- Log in with `admin / Admin@123` and confirm dashboard access.
-- Enter the wrong password repeatedly and confirm login throttling starts after repeated failures.
-- Log out and confirm protected pages redirect back to login.
-
-### RBAC
-
-- Log in as `registrar` and confirm the Users menu is hidden and `/index.php?route=users` shows access denied.
-- Log in as `teacher1` and confirm `/index.php?route=students` shows only assigned students.
-- As `teacher1`, try manually opening `/index.php?route=enrollments` and confirm access denied.
-- Log in as `student1` and confirm the sidebar only exposes the personal dashboard/profile context.
-- As `student1`, try `/index.php?route=students` or `/index.php?route=users` and confirm access denied.
-
-### Student CRUD
-
-- Create a new student with valid data and confirm it appears in the list.
-- Try creating a student with a duplicate roll number and confirm validation blocks it.
-- Edit a student and confirm the updated values persist.
-- Soft delete a student and confirm it disappears from the active listing.
-- Search by roll number, name, and department and confirm filtered results.
-
-### Academic Flow
-
-- Create a department, class, and subject and confirm they appear in their respective lists.
-- Create a teacher assignment and confirm the teacher can see it on the dashboard/profile.
-- Create an enrollment and confirm duplicate enrollment attempts are blocked.
-- Log in as `teacher1`, enter marks for an assigned subject, and confirm the update is saved.
-- Try to enter marks for a non-assigned subject as `teacher1` and confirm access is denied.
-- Log in as `student1` and confirm only that student's marks are visible.
-
-### Reports and Audit
-
-- Open Reports as Admin or Staff and verify department/class counts load.
-- Generate a marks report for a selected student.
-- Check the dashboard recent activity list after create/update/delete operations.
-
-## Future Improvements
-
-- Attendance module
-- Profile image upload for student profiles
-- Self-service password recovery flow
-- Dark mode toggle
-- Printable transcript / PDF export
-- More granular permission editor in the admin area
-
-## Notes
-
-- The application expects PHP 8+ and MySQL 8+.
-- The seeded data is intended for local/demo use only. Change the default passwords before real deployment.
-- The system uses a query-string router for simplicity: `index.php?route=...`.
+Work done for this project: Docker Compose deployment (networking, named volume, health checks, resource limits, environment configuration), database backup and restore scripts with failure and recovery testing, and application changes (dashboard and student-management improvements, student login linking, new interface theme, clean-start setup, and fixes for the timezone/login-lockout issue and the student profile error).
