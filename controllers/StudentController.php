@@ -54,7 +54,7 @@ function students_create(): void
         if (empty($errors)) {
             try {
                 $studentId = create_student([
-                    'user_id' => null,
+                    'user_id' => $formData['user_id'] !== '' ? (int) $formData['user_id'] : null,
                     'roll_number' => $formData['roll_number'],
                     'first_name' => $formData['first_name'],
                     'last_name' => $formData['last_name'],
@@ -90,6 +90,7 @@ function students_create(): void
         'errors' => $errors,
         'departments' => find_departments('active'),
         'classes' => find_classes(),
+        'studentLogins' => find_student_login_options(),
         'isEdit' => false,
     ]);
 }
@@ -128,6 +129,7 @@ function students_edit(): void
     }
 
     $formData = [
+        'user_id' => $student['user_id'] !== null ? (string) $student['user_id'] : '',
         'roll_number' => $student['roll_number'],
         'first_name' => $student['first_name'],
         'last_name' => $student['last_name'],
@@ -151,7 +153,7 @@ function students_edit(): void
         if (empty($errors)) {
             try {
                 update_student($studentId, [
-                    'user_id' => $student['user_id'],
+                    'user_id' => $formData['user_id'] !== '' ? (int) $formData['user_id'] : null,
                     'roll_number' => $formData['roll_number'],
                     'first_name' => $formData['first_name'],
                     'last_name' => $formData['last_name'],
@@ -187,6 +189,7 @@ function students_edit(): void
         'errors' => $errors,
         'departments' => find_departments(),
         'classes' => find_classes(),
+        'studentLogins' => find_student_login_options($studentId),
         'isEdit' => true,
         'student' => $student,
     ]);
@@ -278,6 +281,7 @@ function students_sort_from_request(): array
 function students_form_data(): array
 {
     return [
+        'user_id' => normalize_string($_POST['user_id'] ?? ''),
         'roll_number' => strtoupper(normalize_string($_POST['roll_number'] ?? '')),
         'first_name' => normalize_string($_POST['first_name'] ?? ''),
         'last_name' => normalize_string($_POST['last_name'] ?? ''),
@@ -331,6 +335,17 @@ function students_validate(array $formData, ?int $studentId = null): array
 
     if ($formData['email'] !== '' && student_email_exists($formData['email'], $studentId)) {
         $errors['email'] = 'This student email is already in use.';
+    }
+
+    // Optional link to a Student-role login account (lets the student sign in and see their own record).
+    if ($formData['user_id'] !== '') {
+        $linkError = ctype_digit($formData['user_id'])
+            ? student_login_link_error((int) $formData['user_id'], $studentId)
+            : 'Selected login account does not exist.';
+
+        if ($linkError !== null) {
+            $errors['user_id'] = $linkError;
+        }
     }
 
     return $errors;

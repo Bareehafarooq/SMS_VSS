@@ -172,10 +172,13 @@ function find_student_by_id(int $id, ?array $user = null): ?array
                    d.name AS department_name,
                    c.name AS class_name,
                    c.semester_number,
-                   c.section
+                   c.section,
+                   lu.username AS login_username,
+                   lu.status AS login_status
             FROM students s
             INNER JOIN departments d ON d.id = s.department_id
             INNER JOIN classes c ON c.id = s.class_id
+            LEFT JOIN users lu ON lu.id = s.user_id
             WHERE s.id = :id
               AND s.deleted_at IS NULL';
     $params = ['id' => $id];
@@ -405,4 +408,60 @@ function count_students_by_status(array $filters = [], ?array $user = null): arr
     }
 
     return $counts;
+}
+
+/**
+ * Login accounts (users with the Student role) that can be linked to a
+ * student record. An account already linked to another student is left
+ * out; the account already linked to $studentId (when editing) is kept.
+ */
+function find_student_login_options(?int $studentId = null): array
+{
+    $statement = db()->prepare(
+        "SELECT u.id, u.full_name, u.username, u.status
+         FROM users u
+         INNER JOIN roles r ON r.id = u.role_id
+         WHERE r.slug = 'student'
+           AND NOT EXISTS (
+               SELECT 1 FROM students s
+               WHERE s.user_id = u.id
+                 AND s.id <> :student_id
+           )
+         ORDER BY u.full_name"
+    );
+    $statement->execute(['student_id' => $studentId ?? 0]);
+
+    return $statement->fetchAll();
+}
+
+/**
+ * Returns an error message when $userId cannot be linked to the student,
+ * or null when the link is allowed.
+ */
+function student_login_link_error(int $userId, ?int $studentId = null): ?string
+{
+    $statement = db()->prepare(
+        "SELECT r.slug,
+                (SELECT COUNT(*) FROM students s WHERE s.user_id = u.id AND s.id <> :student_id) AS linked_elsewhere
+         FROM users u
+         INNER JOIN roles r ON r.id = u.role_id
+         WHERE u.id = :user_id
+         LIMIT 1"
+    );
+    $statement->execute(['user_id' => $userId, 'student_id' => $studentId ?? 0]);
+    $row = $statement->fetch();
+
+    if (!$row) {
+        return 'Selected login account does not exist.';
+    }
+
+    if ($row['slug'] !== 'student') {
+        return 'Only accounts with the Student role can be linked to a student record.';
+    }
+
+    if ((int) $row['linked_elsewhere'] > 0) {
+        return 'This login account is already linked to another student record.';
+    }
+
+    return null;
 }

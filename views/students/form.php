@@ -126,6 +126,28 @@ $cancelUrl = !empty($isEdit) && !empty($student['id']) ? url('student_view', ['i
                 </div>
             </div>
 
+            <h3 class="form-section-title mt-4"><i class="bi bi-key me-2"></i>Student Portal Login</h3>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="user_id" class="form-label">Linked login account</label>
+                    <select id="user_id" name="user_id" class="form-select<?= error_class($errors, 'user_id') ?>">
+                        <option value="">No login account (student cannot sign in)</option>
+                        <?php foreach (($studentLogins ?? []) as $login): ?>
+                            <option value="<?= e((string) $login['id']) ?>" <?= selected($formData['user_id'] ?? '', (string) $login['id']) ?>>
+                                <?= e($login['full_name'] . ' (' . $login['username'] . ')' . ($login['status'] !== 'active' ? ' - ' . $login['status'] : '')) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?= error_text($errors, 'user_id') ?>
+                    <div class="form-text">
+                        Optional. Links this record to a user with the <strong>Student</strong> role so the student can sign in and see their own marks.
+                        <?php if (empty($studentLogins)): ?>
+                            No unlinked Student accounts exist yet<?php if (has_permission('users.manage')): ?> &ndash; <a href="<?= e(url('user_create')) ?>">create one under Users</a><?php endif; ?>.
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
             <div class="mt-4 pt-3 border-top d-flex gap-2">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Save Student</button>
                 <a href="<?= e($cancelUrl) ?>" class="btn btn-outline-secondary">Cancel</a>
